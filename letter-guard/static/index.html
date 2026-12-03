@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letter Guard</title>
+<style>
+:root{--bg:#e9edf3;--band:#0f2238;--bandink:#eaf1f8;--bandmute:#9db2c8;--card:#fff;--paper:#fffffe;--ink:#14202d;--mute:#5b6a7a;--line:#d3dbe5;--red:#c4283a;--redbg:#fde8ea;--green:#17795e;--greenbg:#e2f4ee;--sel:#eaf1fb;--bar:#2f5d8c}
+@media(prefers-color-scheme:dark){:root{--bg:#0c131b;--band:#08121d;--card:#15202b;--paper:#1a2633;--ink:#e7edf3;--mute:#92a1b0;--line:#273543;--red:#ff8a96;--redbg:#47202a;--green:#5fd1a8;--greenbg:#17382e;--sel:#1c2d3f;--bar:#6fa3d8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{background:var(--band);color:var(--bandink);padding:26px 16px 22px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font:600 30px/1.1 Georgia,'Times New Roman',serif;margin:0 0 6px;letter-spacing:.2px}
+header p{margin:0;color:var(--bandmute);max-width:62ch}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat b{display:block;font:600 24px/1.2 Georgia,serif}.stat span{color:var(--mute);font-size:13px}
+.stat.f{background:var(--redbg);border-color:var(--red)}.stat.f b{color:var(--red)}
+.stat.c{background:var(--greenbg);border-color:var(--green)}.stat.c b{color:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-weight:600}
+label{font-weight:400;font-size:13px;color:var(--mute);cursor:pointer}
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:8px;padding:10px 14px 10px 11px;border:0;border-bottom:1px solid var(--line);border-left:3px solid transparent;cursor:pointer;align-items:center;width:100%;text-align:left;background:none;color:inherit;font:inherit}
+.row:hover{background:var(--sel)}.row[aria-pressed=true]{background:var(--sel);border-left-color:var(--bar)}
+.row:focus-visible,.panel button:focus-visible{outline:2px solid var(--bar);outline-offset:-2px}
+.rk{font:600 15px Georgia,serif;color:var(--mute)}.nm b{font-weight:600}.nm small{display:block;color:var(--mute);font-size:12.5px}
+.pb{display:block;height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}.pb i{display:block;height:100%;background:var(--bar)}
+.tag{font-size:12px;padding:2px 9px;border-radius:99px;white-space:nowrap;background:var(--greenbg);color:var(--green)}
+.tag.f{background:var(--redbg);color:var(--red);font-weight:600}
+.sheet{margin:14px;padding:16px 18px 16px 24px;background:var(--paper);border:1px solid var(--line);border-left:5px double var(--red);font:15px/1.7 Georgia,'Times New Roman',serif;white-space:pre-wrap}
+mark{background:var(--redbg);color:var(--red);text-decoration:underline wavy var(--red);text-underline-offset:3px;padding:0 2px;font-weight:600}
+.iss{padding:4px 14px 14px;display:grid;gap:8px}
+.it{border:1px solid var(--line);border-left:3px solid var(--red);border-radius:6px;padding:8px 10px;font-size:14px;background:var(--card)}
+.it b{display:block;margin-bottom:2px}.it s{color:var(--red)}.it em{font-style:normal;color:var(--green);font-weight:600}
+.ok{margin:0 14px 14px;padding:9px 12px;border-radius:6px;background:var(--greenbg);color:var(--green);font-weight:600;font-size:14px}
+.rec{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;background:var(--sel)}.rec .h{grid-column:1/-1;font-weight:600;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--mute)}.rec .k{color:var(--mute)}.rec .v{word-break:break-all}
+.note{color:var(--mute);font-size:12.5px;margin:12px 0 0}.empty{padding:16px;color:var(--mute)}
+</style></head><body>
+<header><div class="wrap"><h1>Letter Guard</h1><p>Every AI-drafted demand letter is checked against its case record before a lawyer reads it. Synthetic data only.</p></div></header>
+<main>
+<p class="note" id="mode" style="margin:0 0 12px"></p>
+<div class="stats" id="stats"></div>
+<div class="layout">
+ <section class="panel"><div class="bar"><span>Review queue, highest priority first</span><label><input type="checkbox" id="only"> Flagged only</label></div><div id="list"></div></section>
+ <section class="panel"><div class="bar"><span id="ttl">Select a case</span></div><div class="rec" id="rec"></div><div class="sheet" id="letter">Pick a case on the left to see its letter and what the checker found.</div><div id="iss"></div></section>
+</div>
+<p class="note">Priority = demanded fee x chance of reaching a person (0.7 verified contact, 0.35 not) x evidence strength. These weights are assumptions for the demo, not real data.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),money=n=>'$'+n.toLocaleString();
+const esc=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const re=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let data=[],sel=null;
+function mark(t,issues){let h=esc(t);for(const i of issues){if(!i.found||i.found[0]=='(')continue;h=h.replace(new RegExp(re(esc(i.found)),'gi'),m=>'<mark>'+m+'</mark>')}return h}
+function stats(){const f=data.filter(c=>c.issues.length),s=data.filter(c=>c.seeded_error),hit=s.filter(c=>c.issues.length).length;
+ $('stats').innerHTML=[['',data.length,'letters drafted'],['f',f.length,'flagged for review'],['c',data.length-f.length,'clean, no issues found'],['',money(f.reduce((a,c)=>a+c.fee,0)),'demanded in flagged letters'],['',s.length?hit+' of '+s.length:'n/a','seeded errors caught']].map(([k,a,b])=>`<div class="stat ${k}"><b>${a}</b><span>${b}</span></div>`).join('')}
+function list(){const o=$('only').checked,max=Math.max(...data.map(c=>c.priority),1);$('list').innerHTML='';
+ data.filter(c=>!o||c.issues.length).forEach(c=>{const b=document.createElement('button');b.className='row';b.setAttribute('aria-pressed',!!sel&&sel.case_id==c.case_id);
+  b.innerHTML=`<span class="rk">${c.rank}</span><span class="nm"><b>${esc(c.infringer)}</b><small>${c.case_id} · ${c.platform} · ${money(c.fee)} demanded · priority ${money(c.priority)}</small><i class="pb"><i style="width:${Math.round(c.priority/max*100)}%"></i></i></span><span class="tag ${c.issues.length?'f':''}">${c.issues.length?c.issues.length+(c.issues.length>1?' issues':' issue'):'clean'}</span>`;
+  b.onclick=()=>{sel=c;show();list()};$('list').appendChild(b)})}
+function show(){const c=sel;$('ttl').textContent=c.case_id+' · '+c.infringer;$('rec').innerHTML='<span class="h">Case record (what the letter is checked against)</span>'+[['Rights holder',c.holder],['Work',c.title],['Brand',c.infringer],['Platform',c.platform],['Ad URL',c.url],['First seen',c.first_seen],['Views',c.views.toLocaleString()],['Fee',money(c.fee)],['Contact',c.contact]].map(([k,v])=>`<span class="k">${k}</span><span class="v">${esc(String(v))}</span>`).join('');$('letter').innerHTML=mark(c.letter,c.issues);
+ $('iss').className=c.issues.length?'iss':'';
+ $('iss').innerHTML=c.issues.length?c.issues.map(x=>`<div class="it"><b>${x.kind}</b>Letter says <s>${esc(x.found)}</s>, record says <em>${esc(x.expected)}</em></div>`).join(''):'<div class="ok">All checkable facts match the case record.</div>'}
+$('only').onchange=list;
+$('list').innerHTML='<div class="empty">Drafting letters...</div>';
+fetch('/api/cases').then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.detail||'Request failed');return d}).then(d=>{data=d.cases;
+ $('mode').textContent=d.mode=='mock'?'Letters come from a fixed template with seeded errors.':'Letters drafted by '+d.mode.replace('llm:','')+'. A flag can be a real error or only a different format, so check each one.';
+ stats();list();const f=data.find(c=>c.issues.length);if(f){sel=f;show();list()}}).catch(e=>{$('list').innerHTML='<div class="empty">Could not load: '+esc(e.message)+'</div>'});
+</script></body></html>
